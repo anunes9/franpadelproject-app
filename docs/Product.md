@@ -2,11 +2,11 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Terms in **bold capitals** are defined in [GLOSSARY.md](../GLOSSARY.md). Features marked _(not built yet)_ are agreed but not yet in the app. The Coach-first model (Club Managers, Coaches, Class Groups and Training Plans) is specified in [docs/specs/CoachClassGroups.md](specs/CoachClassGroups.md) and is not built yet; the app today is still the earlier self-learning platform.
+Terms in **bold capitals** are defined in [GLOSSARY.md](../GLOSSARY.md). Features marked _(not built yet)_ are agreed but not yet in the app. The Coach-first model (Club Managers, Coaches, Class Groups and Training Plans) is specified in [docs/specs/CoachClassGroups.md](specs/CoachClassGroups.md) and is built.
 
 ## Overview
 
-Fran Padel Project is a platform for padel clubs to teach with one methodology. A **Club Manager** runs one or more **Clubs** and their **Coaches**. Each **Coach** teaches **Class Groups** of **Players** and gets a **Training Plan** generated from the **Courses** of theory (**Modules**) and on-court drills (**Exercises**). Coaches also work through the Courses themselves and track how far they've got. The whole platform, interface and content alike, is available in Portuguese and English.
+Fran Padel Project is a platform for padel clubs to teach with one methodology. A **Club Manager** runs one or more **Clubs** and their **Coaches**. Each **Coach** teaches **Class Groups** of **Players**, created by the Coach or by a Club Manager, and each group gets a **Training Plan** generated from the **Courses** of theory (**Modules**) and on-court drills (**Exercises**). Coaches also work through the Courses themselves and track how far they've got. The whole platform, interface and content alike, is available in Portuguese and English.
 
 ## Platform
 
@@ -33,40 +33,38 @@ On-court, mid-session use on a Coach's own phone, such as opening today's Class,
 
 ## Who it's for
 
-- **Club Managers**, who run one or more Clubs and manage their Coaches, Class Groups and Players _(not built yet)_.
-- **Coaches**, who belong to one Club, run Class Groups from a generated Training Plan, and use the platform as a teaching resource by following the same Courses _(Training Plans not built yet)_.
-- **Players**, who are taught in Class Groups. They are records the Coach keeps, with no account and no screens of their own _(not built yet)_.
+- **Club Managers**, who run one or more Clubs and manage their Coaches, Class Groups and Players.
+- **Coaches**, who belong to one Club, run Class Groups from a generated Training Plan, and use the platform as a teaching resource by following the same Courses.
+- **Players**, who are taught in Class Groups. They are records the Coach keeps, with no account and no screens of their own.
 
 ## People and access
 
-- **Client**: a Club Manager or a Coach. Clients sign in and use the platform.
+- **Client**: a Club Manager or a Coach. Clients sign in and use the platform. Every account has one role: Admin, Club Manager or Coach.
 - **Player**: a person a Club teaches. A Player is a record (name, position, dominant hand, **Level**) owned by a Club, with no login. A Player can be in several Class Groups.
 - **Admin**: manages content, Clubs and Clients through the admin area. Admins create Clubs and Club Managers and link each Manager to one or more Clubs.
 
 A Club Manager manages only the Clubs they are linked to, and cannot create Clubs. A Coach belongs to exactly one Club.
 
-Clients sign in with email and password.
+Clients sign in with email and password at `/login`. A Coach joins through a Club Manager's email invitation and sets their own password. A removed Client can no longer sign in, but their history is kept.
 
-_(not built yet)_: Club Manager and Coach roles (today every non-Admin account is a plain Client), inviting a Coach by email so they set their own password, passwordless sign-in with one-time codes, password reset, email verification.
+_(not built yet)_: passwordless sign-in with one-time codes, password reset, email verification.
 
 ### Profile
 
-A Client's profile shows their name, email, **Club** and member-since date, and lets them choose their interface language.
+A Client's profile shows their name, email, role, **Club** and member-since date, and lets them choose their interface language.
 
-_(not built yet)_: recording whether a Client is a Club Manager or a Coach.
-
-## Clubs, Coaches and Players _(not built yet)_
+## Clubs, Coaches and Players
 
 A Club Manager sees an overview of each Club they manage: its Coaches, Class Groups and Players. A Manager with several Clubs switches between them.
 
 - **Coaches**: the Manager invites a Coach to a Club by email, and the Coach accepts and sets a password. The Manager can see each Coach's Course progress. A Coach cannot be removed until the Manager has reassigned their Class Groups.
 - **Players**: Managers and Coaches add Players to the Club's roster. A Player has a name, position (left, right or both), dominant hand and **Level**. Level is informational only.
-- **Class Groups**: Managers see and edit every Class Group in their Clubs and can reassign a group to another Coach in the same Club.
+- **Class Groups**: Managers create Class Groups for any Coach of a Club they manage, see and edit every Class Group in their Clubs, and can reassign a group to another Coach in the same Club.
 - **Break Periods**: a Manager defines the Club's Break Periods (Christmas, Easter, August), when no Classes are generated.
 
-## Class Groups and Training Plans _(not built yet)_
+## Class Groups and Training Plans
 
-A Coach creates **Class Groups**. A Class Group is up to eight Players, a Level, a start date, a cadence (once or twice a week), the weekdays and start time of its Classes, and a Class duration (1 hour or 1h30). The Coach chooses the group's Level, which selects its Course, and can give the group a name. A Class Group is visible only to its Coach and its Club's Managers.
+A Coach creates **Class Groups** for themselves, and a Club Manager creates them for a Coach of a Club they manage, choosing that Coach. A Class Group is up to eight Players, a Level, a start date, a cadence (once or twice a week), the weekdays and start time of its Classes, and a Class duration (1 hour or 1h30). Whoever creates it chooses the group's Level, which selects its Course, and can give the group a name. A Class Group is visible only to its Coach and its Club's Managers.
 
 The Coach's Class Groups page shows their week of Classes across every group, then a card per group with its Players, its progress per Module and its next Class. A group's page shows its plan as a month calendar or as a list of Modules, with each Class numbered in the plan. A Class's page lays out its Class Structure as a timeline, with each picked Exercise's court diagram in its slot.
 
@@ -92,10 +90,10 @@ A **Class** is one dated day of the plan: its date, time, Module and the Exercis
 
 ### Editing and clashes
 
-- The Coach can move, skip or add Classes, choose each Class's Exercises, and mark Classes done.
-- Regenerating the plan happens only when the Coach asks, and keeps completed Classes. Changing the cadence or the Players never changes the plan by itself.
+- The Coach, or a Club Manager of the Club, can move, skip or add Classes, choose each Class's Exercises, and mark Classes done.
+- Regenerating the plan happens only on request, and keeps completed Classes. Changing the cadence or the Players never changes the plan by itself.
 - A Coach, and a Player, can never have two Classes that overlap in time. This is checked whenever a group is created or changed, or a Class is moved. A group whose plan would clash is refused, with the clashing dates listed.
-- When a Course is finished, the next Course is a new Class Group, created by copying the Players. The finished group stays as history.
+- When a Course is finished, the next Course is a new Class Group at the next Level, created by its Coach or a Club Manager by copying the Players. The finished group stays as history.
 
 ### Home screens
 
@@ -118,7 +116,7 @@ A Module has:
 - explanations, organised into sections
 - **Resources**: presentations, PDFs, videos and images, viewed inside the app
 - the **Exercises** that belong to it
-- a **Quiz** _(not built yet)_
+- a **Quiz**, optional
 
 A Module's stored duration text is for display only. A Training Plan always gives a Module 4 or 6 weeks, whatever it says.
 
@@ -139,13 +137,17 @@ The first Module of each Course is never Locked. Module status is about a Client
 
 The Exercise library holds the platform's practical drills. Each Exercise has a title, description, step-by-step content and a gallery of images and videos. An Exercise usually belongs to one Module, but may stand alone in the library. The content has no per-Exercise duration, so nothing in a Training Plan depends on one.
 
-Clients browse the library page by page and filter it by Module, and record **Exercise Completion** for any Exercise. Exercise Completion can be undone _(not built yet)_. A Coach picks Exercises from the library for each Class.
+Clients browse the library page by page and filter it by Module, and record **Exercise Completion** for any Exercise. A Coach picks Exercises for each Class from that Class's Module.
+
+An Exercise may have one official **Board**, authored by Admins, which replaces its image as the court diagram.
+
+_(not built yet)_: undoing an Exercise Completion.
 
 _(not built yet)_: filtering by Topic, suggesting Exercises for a Class automatically.
 
-## Quizzes _(not built yet)_
+## Quizzes
 
-A Module has at most one Quiz: multiple-choice questions in Portuguese and English.
+A Module has at most one Quiz: multiple-choice questions in Portuguese and English, managed by Admins. See `docs/specs/Quizzes.md`.
 
 - Each submission is a **Quiz Attempt** with a score.
 - A Quiz Attempt scoring at least 80% gives a **Quiz Pass**.
@@ -159,9 +161,15 @@ Progress is a Client's own learning, which today means a Coach's.
 - **Module Completion**: a Quiz Pass (when the Module has a Quiz) plus Exercise Completion of every Exercise currently in the Module. It always reflects the Module's current content, so adding a Quiz or an Exercise can remove it, and undoing an Exercise Completion removes it too, re-locking the following Modules. A Module with neither a Quiz nor Exercises is complete for everyone.
 - **Course Completion**: Module Completion of every Module in a Course that is not Planned.
 
-The dashboard shows overall progress, Modules completed out of the total, and Exercises completed.
+Module Completion is worked out from the Module's current content, never marked by hand (ADR 0008). The dashboard shows overall progress, Modules completed out of the total, and Exercises completed. A Club Manager sees each Coach's Course progress on the Club overview.
 
-_(not built yet)_: Module Completion worked out as above (today a Module is marked done by hand), the Exercises-completed count, quiz scores, hours practised.
+_(not built yet)_: Course Completion, showing an empty Course (Advanced) as Planned, quiz scores on the dashboard, hours practised.
+
+## Boards
+
+A Coach explains an Exercise or a tactic on a **Board**: a top-down court with players, the Coach, the ball, cones, arrows, zones, text and ink, over one or more animated **Steps**. A new Board is scratch, kept in the browser, until the Coach saves it into their own library, which only they see (ADR 0010). From an Exercise, or from a Class, a Coach opens a scratch copy of the Exercise's official Board. See `docs/specs/Boards.md`.
+
+_(not built yet)_: saving a copy of a saved Board, rebuilding the old PNG diagrams as Boards.
 
 ## Assessment of Players
 
@@ -173,27 +181,29 @@ The last Class of each Module is an **Assessment Class**. In it, the group's Coa
 
 ## Content management
 
-Admins manage Modules, Exercises, Resources, Clubs, Club Managers and Clients from the admin area.
+Admins manage Modules, Exercises, Resources, Quizzes, Clubs, Club Managers, their links to Clubs, and Clients from the admin area. They also edit each Exercise's official Board inside the app.
 
-_(not built yet)_: managing the Topic list and Quizzes, linking Managers to Clubs.
+_(not built yet)_: managing the Topic list (Topics are still free text on Modules).
 
 ## Journeys
 
-### Club Manager _(not built yet)_
+### Club Manager
 
 1. An Admin creates the Manager's account and links it to their Clubs.
 2. The Manager lands on the Club overview and defines the Club's Break Periods.
 3. They invite Coaches by email and add Players to the Club's roster.
-4. They follow their Coaches' Course progress and Class Groups, and reassign a group when a Coach leaves.
+4. They create Class Groups for their Coaches, or leave it to the Coaches.
+5. They follow their Coaches' Course progress and Class Groups, and reassign a group when a Coach leaves.
 
 ### Coach
 
 1. A Manager invites the Coach, who sets a password and signs in.
-2. They work through the Courses, doing each Module's Exercises, gaining Module Completion and unlocking the next Module. A Quiz _(not built yet)_ will be part of that.
-3. They create a Class Group, choosing its Players, Level, start date, cadence, weekdays, time and duration _(not built yet)_.
-4. The app generates the Training Plan. The Coach picks Exercises for each Class and adjusts dates as the year goes on _(not built yet)_.
-5. On a Class day, they open it from their home screen and show the Exercises to the group _(not built yet)_.
-6. When the Course ends, they create the next group at the next Level _(not built yet)_.
+2. They work through the Courses, doing each Module's Exercises and passing its Quiz, gaining Module Completion and unlocking the next Module.
+3. They create a Class Group, choosing its Players, Level, start date, cadence, weekdays, time and duration, or their Club Manager creates it for them.
+4. The app generates the Training Plan. The Coach picks Exercises for each Class and adjusts dates as the year goes on.
+5. On a Class day, they open it from their home screen and show the Exercises to the group, explaining on a Board where needed.
+6. In each Assessment Class they record an Evaluation of every Player.
+7. When the Course ends, they create the next group at the next Level.
 
 ## Evidence on Hand
 

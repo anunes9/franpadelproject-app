@@ -1,13 +1,14 @@
 # Class Groups and their Training Plans. A Coach lists and creates their own
-# groups; a group's page is visible to its Coach and to the Club Managers of
-# its Club. Anyone else, Admins and Coaches without a Club included, gets a
-# 404.
+# groups; a Club Manager creates groups for the Coaches of a Club they manage,
+# choosing the Coach. A group's page is visible to its Coach and to the Club
+# Managers of its Club. Anyone else, Admins and Coaches without a Club
+# included, gets a 404.
 class ClassGroupsController < DashboardController
   include CoachOnly
   include ClassGroupForm
+  include ClubScoped
 
-  skip_before_action :require_coach, only: :show
-  before_action :require_club, only: %i[new create]
+  skip_before_action :require_coach, only: %i[show new create]
 
   # The week's Classes (this week, or with `week` a date, the week holding
   # it), then the current groups with how far each plan has got. Finished
@@ -30,25 +31,30 @@ class ClassGroupsController < DashboardController
 
   # The create form, or with `from` a finished group's id, the form for the
   # group continuing it at the next Level (docs/adr/0007).
+  # A Club Manager's form is for one of their Clubs, from `club_id`, and also
+  # offers that Club's Coaches.
   def new
     continued = continued_group(params[:from])
-    render inertia: "ClassGroups/Form", props: class_group_form_props(current_user.club).merge(
+    club = form_club(continued, params[:club_id])
+    render inertia: "ClassGroups/Form", props: class_group_form_props(club).merge(
       levelOptions: ClassGroup.levels.keys,
       clashDates: flash[:clash_dates] || [],
-      continuation: continued && continuation_props(continued)
+      continuation: continued && continuation_props(continued, club),
+      **coach_choice_props(club)
     )
   end
 
   def create
     continued = continued_group(params.dig(:class_group, :previous_class_group_id))
-    group = ClassGroup.new(class_group_params(:level, :starts_on).merge(coach: current_user,
+    club = form_club(continued, params.dig(:class_group, :club_id))
+    group = ClassGroup.new(class_group_params(:level, :starts_on).merge(coach: group_coach(club),
                                                                         previous_class_group: continued))
 
     if group.create_with_plan
       redirect_to class_group_path(group)
     else
       flash_clash_dates(group.clashing_dates)
-      redirect_to new_class_group_path(from: continued&.id), inertia: { errors: form_errors(group) }
+      redirect_to new_class_group_path(new_form_query(club, continued)), inertia: { errors: form_errors(group) }
     end
   end
 
@@ -75,9 +81,46 @@ class ClassGroupsController < DashboardController
 
   private
 
-  # The finished group of the Coach's that a new group continues at the next
-  # Level, from its id, or nil without one. A group that is not the Coach's,
-  # not finished, or has no next Level is a 404.
+  # The Club a new group is for: a Coach's own Club; a Club Manager's, the
+  # Club of the group it continues, or else the linked Club `club_id`. A Coach
+  # without a Club, a Club the user cannot access, and anyone else is a 404.
+  def form_club(continued, club_id)
+    if current_user.coach?
+      current_user.club or raise ActiveRecord::RecordNotFound
+    elsif current_user.club_manager?
+      continued ? continued.club : find_accessible_club(club_id)
+    else
+      raise ActiveRecord::RecordNotFound
+    end
+  end
+
+  # Who teaches the new group: a Coach themselves; for a Club Manager, the
+  # active Coach of `club` they chose, or nil (coach: blank) without one.
+  def group_coach(club)
+    return current_user if current_user.coach?
+
+    club.coaches.find_by(id: params.dig(:class_group, :coach_id))
+  end
+
+  # The Coaches a Club Manager chooses from: the Club's active Coaches.
+  # Nothing for a Coach, who creates groups for themselves.
+  def coach_choice_props(club)
+    return {} unless current_user.club_manager?
+
+    { coachOptions: club.coaches.order(:name).map(&:option_json) }
+  end
+
+  # Where a refused create returns: the same form, for the same Club.
+  def new_form_query(club, continued)
+    return { from: continued.id } if continued
+    return { club_id: club.id } if current_user.club_manager?
+
+    {}
+  end
+
+  # The finished group that a new group continues at the next Level, from its
+  # id, or nil without one. A group the user cannot see (a Coach's own, a
+  # Club Manager's Clubs'), not finished, or with no next Level is a 404.
   def continued_group(id)
     return if id.blank?
 
@@ -87,20 +130,22 @@ class ClassGroupsController < DashboardController
     group
   end
 
-  # What the create form starts from when continuing `group`: the next Level
-  # and the group's Players still in the Coach's Club. Nothing else.
-  def continuation_props(group)
-    {
-      from: group.link_json,
-      level: group.next_level,
-      playerIds: group.players.where(club: current_user.club).alphabetical.map(&:id)
-    }
+  # What the create form starts from when continuing `group`: the next Level,
+  # the group's Players still in `club` and, for a Club Manager, its Coach
+  # while still active in the Club. Nothing else.
+  def continuation_props(group, club)
+    props = { from: group.link_json, level: group.next_level,
+              playerIds: group.players.where(club: club).alphabetical.map(&:id) }
+    return props unless current_user.club_manager?
+
+    props.merge(coachId: (group.coach_id if club.coaches.exists?(group.coach_id)))
   end
 
   # The next Level, for starting the group that continues a finished one:
-  # offered to its owning Coach only, as only Coaches create groups.
+  # offered to its owning Coach and to the Club Managers of its Club, who
+  # create groups too.
   def next_level_for_continuation(group)
-    group.next_level if group.coach == current_user && group.finished?
+    group.next_level if group.finished? && (group.coach == current_user || current_user.club_manager?)
   end
 
   # The group this one continues, while the user can still see it.
@@ -148,10 +193,6 @@ class ClassGroupsController < DashboardController
       today
     end
     day.beginning_of_week..day.end_of_week
-  end
-
-  def require_club
-    raise ActiveRecord::RecordNotFound unless current_user.club
   end
 
   def current_user_groups

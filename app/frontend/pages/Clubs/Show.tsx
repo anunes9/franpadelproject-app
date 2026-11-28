@@ -1,7 +1,13 @@
 import { Link, usePage } from '@inertiajs/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from '@/i18n/useTranslation'
-import { clubBreakPeriodsPath, clubPath, clubPlayersPath, newClubCoachInvitationPath } from '@/lib/paths'
+import {
+  clubBreakPeriodsPath,
+  clubPath,
+  clubPlayersPath,
+  newClubClassGroupPath,
+  newClubCoachInvitationPath,
+} from '@/lib/paths'
 import { ClassGroupRow } from '../../components/ClassGroupRow'
 import { CoachCourseProgress } from '../../components/CoachCourseProgress'
 import { RemoveCoach } from '../../components/CoachRemoval'
@@ -134,6 +140,11 @@ function Show() {
           title={t('clubs.overview.classGroups')}
           count={classGroups.length}
           empty={t('clubs.overview.classGroupsEmpty')}
+          action={
+            <Link href={newClubClassGroupPath(club.id)} className={buttonClass('secondary')}>
+              {t('clubs.overview.newClassGroup')}
+            </Link>
+          }
         >
           {classGroups.map((group) => (
             <ClassGroupRow key={group.id} group={group} withCoach />

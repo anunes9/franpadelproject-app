@@ -111,7 +111,7 @@ _Avoid_: Certificate (for the achievement), diploma
 ## Planning
 
 **Class Group**:
-A group of one to eight Players taught by one Coach, tied to one Course through its Level. It has a start date, a cadence (once or twice a week), chosen weekdays, a start time and a Class duration (1 hour or 1h30). The Coach picks its Level; it is not computed from its Players. The Coach may also give it a name, such as "Fim de tarde"; a group without one is shown by its Level. A finished Class Group stays as history; the next Course is a new Class Group.
+A group of one to eight Players taught by one Coach, tied to one Course through its Level. It is created by its Coach, or by a Club Manager of the Coach's Club. It has a start date, a cadence (once or twice a week), chosen weekdays, a start time and a Class duration (1 hour or 1h30). Whoever creates it picks its Level; it is not computed from its Players. It may also be given a name, such as "Fim de tarde"; a group without one is shown by its Level. A finished Class Group stays as history; the next Course is a new Class Group.
 _Avoid_: Class (for the group), team, cohort
 
 **Training Plan**:

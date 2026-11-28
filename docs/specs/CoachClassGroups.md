@@ -9,7 +9,7 @@ The app today is a self-learning platform: a Player with a login works through C
 
 ## Solution
 
-Make the app Coach-first. A Club Manager manages one or more Clubs and invites Coaches into them. A Coach creates Class Groups of up to eight Players, describing the group (Level, start date, once or twice a week, weekdays, start time, 1h or 1h30). From that description the app generates the group's Training Plan for the whole Course: a dated list of Classes, one Module at a time in Course order, with an Assessment Class in the last week of each Module and no Classes during the Club's Break Periods. The Coach can edit the plan afterwards. Players are records with no login. A Coach and a Player can never be in two Classes that overlap in time.
+Make the app Coach-first. A Club Manager manages one or more Clubs and invites Coaches into them. A Coach creates Class Groups of up to eight Players (a Club Manager can also create one for a Coach of their Club), describing the group (Level, start date, once or twice a week, weekdays, start time, 1h or 1h30). From that description the app generates the group's Training Plan for the whole Course: a dated list of Classes, one Module at a time in Course order, with an Assessment Class in the last week of each Module and no Classes during the Club's Break Periods. The Coach can edit the plan afterwards. Players are records with no login. A Coach and a Player can never be in two Classes that overlap in time.
 
 Vocabulary follows `GLOSSARY.md` (Client, Club Manager, Coach, Player, Club, Class Group, Training Plan, Class, Assessment Class, Break Period).
 

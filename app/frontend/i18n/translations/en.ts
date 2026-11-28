@@ -234,6 +234,7 @@ export const en = {
       coachesEmpty: 'No coaches in this club yet.',
       classGroups: 'Class groups',
       classGroupsEmpty: 'No class groups in this club yet.',
+      newClassGroup: 'New class group',
       players: 'Players',
       playersEmpty: 'No players in this club yet.',
       managePlayers: 'Manage players',
@@ -402,6 +403,11 @@ export const en = {
     form: {
       title: 'New class group',
       backToGroups: 'Back to class groups',
+      backToClub: 'Back to the club',
+      coach: 'Coach',
+      coachHint: 'The coach who teaches the group and runs its training plan.',
+      noCoaches: 'This club has no coaches yet.',
+      inviteCoach: 'Invite a coach',
       level: 'Level',
       levelHint: 'The level chooses the course whose modules the training plan follows.',
       name: 'Group name',
@@ -442,6 +448,7 @@ export const en = {
       saving: 'Creating…',
       errors: {
         choose: 'Choose an option.',
+        coach: 'Choose a coach.',
         date: 'Choose a date.',
         time: 'Choose a time.',
         crossesMidnight: 'A class must end by midnight. Choose an earlier start time or a shorter duration.',

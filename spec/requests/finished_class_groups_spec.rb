@@ -109,12 +109,12 @@ RSpec.describe "Finished Class Groups", type: :request do
       expect(page_props["nextLevel"]).to eq("intermediate")
     end
 
-    it "is not offered to a Club Manager, who does not create groups" do
+    it "offers a Club Manager of the Club the next Level, as they create groups too" do
       sign_in manager
 
       get "/dashboard/class_groups/#{finished_group.id}"
 
-      expect(page_props["nextLevel"]).to be_nil
+      expect(page_props["nextLevel"]).to eq("intermediate")
     end
 
     it "is not offered for an Advanced group, which has no next Level" do
@@ -183,8 +183,19 @@ RSpec.describe "Finished Class Groups", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "404s for a Club Manager of the Club" do
+    it "starts a Club Manager of the Club from the group's Players and its Coach" do
       sign_in manager
+
+      start_continuation(finished_group)
+
+      expect(response).to have_http_status(:ok)
+      expect(page_props["club"]).to eq("id" => club.id, "name" => club.name)
+      expect(page_props["coachOptions"]).to include({ "id" => coach.id, "name" => coach.name })
+      expect(page_props["continuation"]).to include("level" => "intermediate", "coachId" => coach.id)
+    end
+
+    it "404s for a Club Manager of another Club" do
+      sign_in create(:user, :club_manager).tap { |m| create(:club_membership, user: m, club: create(:club)) }
 
       start_continuation(finished_group)
 

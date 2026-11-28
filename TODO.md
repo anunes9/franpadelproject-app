@@ -39,13 +39,35 @@ Topics are free text on Modules, Portuguese only; Exercises use a separate `cate
 - [ ] Migrate existing Module topic strings onto the list (merge near-duplicates, e.g. "Volley" / "1º Volley")
 - [ ] Drop Exercise `category`; filter Exercises by Topic instead
 
-## Player vs. Coach
+## Roles and Clubs
 
-Clients have no way to say whether they are a Player or a Coach.
+See [docs/specs/CoachClassGroups.md](docs/specs/CoachClassGroups.md) and ADR 0006.
 
-- [ ] Record whether a Client is a Player or a Coach
-- [ ] Let an Admin set it when creating the account, and show it on the profile
-- [ ] Club Manager is out of scope for this phase
+- [x] Every account has one role: Admin, Club Manager or Coach, shown on the profile
+- [x] Admins create Clubs and Club Managers and link Managers to Clubs
+- [x] Club Managers invite Coaches by email; the Coach sets their own password
+- [x] Club overview with Coaches (and their Course progress), Class Groups, Players and Break Periods
+- [x] Removing a Coach, refused while they own Class Groups
+- [ ] Password reset
+- [ ] Passwordless sign-in with one-time codes and email verification
+
+## Class Groups and Training Plans
+
+- [x] Coaches create Class Groups; the whole Training Plan is generated up front, skipping Break Periods
+- [x] Club Managers create Class Groups for a Coach of a Club they manage, choosing the Coach
+- [x] Move, skip, add and mark Classes done; pick each Class's Exercises
+- [x] Edit a group's Players and schedule, rename it, regenerate its plan on request
+- [x] The clash rule for Coaches and Players
+- [x] Managers reassign a group to another Coach of the Club
+- [x] Finished groups as history; continue at the next Level by copying the Players
+- [ ] Suggest Exercises for a Class automatically
+
+## Assessment of Players
+
+See [docs/specs/PlayerPerformanceProfile.md](docs/specs/PlayerPerformanceProfile.md).
+
+- [x] Record an Evaluation of each Player in an Assessment Class (1–10 Ratings of Profile Areas and Strokes)
+- [x] Performance Profile: radar of Areas, Strokes bar chart with trend, items to improve, history
 
 ## Boards
 
