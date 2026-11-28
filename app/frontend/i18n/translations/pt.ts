@@ -239,6 +239,7 @@ export const pt = {
       coachesEmpty: 'Ainda não há treinadores neste clube.',
       classGroups: 'Grupos de aulas',
       classGroupsEmpty: 'Ainda não há grupos de aulas neste clube.',
+      newClassGroup: 'Novo grupo de aulas',
       players: 'Jogadores',
       playersEmpty: 'Ainda não há jogadores neste clube.',
       managePlayers: 'Gerir jogadores',
@@ -408,6 +409,11 @@ export const pt = {
     form: {
       title: 'Novo grupo de aulas',
       backToGroups: 'Voltar aos grupos de aulas',
+      backToClub: 'Voltar ao clube',
+      coach: 'Treinador',
+      coachHint: 'O treinador que dá as aulas do grupo e segue o seu plano de treino.',
+      noCoaches: 'Este clube ainda não tem treinadores.',
+      inviteCoach: 'Convidar um treinador',
       level: 'Nível',
       levelHint: 'O nível escolhe o curso cujos mesociclos o plano de treino segue.',
       name: 'Nome do grupo',
@@ -448,6 +454,7 @@ export const pt = {
       saving: 'A criar…',
       errors: {
         choose: 'Escolha uma opção.',
+        coach: 'Escolha um treinador.',
         date: 'Escolha uma data.',
         time: 'Escolha uma hora.',
         crossesMidnight:

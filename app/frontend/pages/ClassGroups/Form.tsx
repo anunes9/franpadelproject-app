@@ -2,7 +2,7 @@ import { Link, useForm, usePage } from '@inertiajs/react'
 import type { FormEvent, ReactNode } from 'react'
 import { useTranslation } from '@/i18n/useTranslation'
 import { formatDate, formatDuration } from '@/lib/classGroups'
-import { classGroupPath, classGroupsPath, newClubPlayerPath } from '@/lib/paths'
+import { classGroupPath, classGroupsPath, clubPath, newClubCoachInvitationPath, newClubPlayerPath } from '@/lib/paths'
 import { PlayerPicker } from '../../components/PlayerPicker'
 import { AppShell, PageHeader } from '../../components/shell'
 import { BackLink, buttonClass, chipClass, Eyebrow, FieldError, INPUT_CLASS, LABEL_CLASS } from '../../components/ui'
@@ -34,14 +34,18 @@ interface Props {
   // Only when creating the group that continues a finished one at the next
   // Level: what the form starts from.
   continuation?: ClassGroupContinuation | null
+  // Only for a Club Manager creating a group: the Club's Coaches, one of
+  // whom will teach it.
+  coachOptions?: { id: string; name: string }[]
 }
 
 const CADENCE_KEY = { 1: 'once', 2: 'twice' } as const
 
 const LEGEND = 'mb-1.5 text-sm font-medium text-ink'
 
-// A Coach creates a Class Group for themselves; its whole Training Plan is
-// generated on creation, or nothing is created and the form says why.
+// A Coach creates a Class Group for themselves, and a Club Manager creates one
+// for a Coach of the Club they choose; its whole Training Plan is generated on
+// creation, or nothing is created and the form says why.
 //
 // The same form edits a group's Players and schedule (not its Level or start
 // date), for its Coach and the Club Managers of its Club. The plan keeps its
@@ -59,9 +63,12 @@ function Form() {
     nameMaxLength,
     clashDates,
     continuation,
+    coachOptions,
   } = usePage<Props>().props
   const { t, tn, locale } = useTranslation()
   const editing = classGroup !== undefined
+  // A Club Manager chooses the Coach; a Coach creates groups for themselves.
+  const choosingCoach = !editing && coachOptions !== undefined
   // Creating and editing word the same parts of the form differently.
   const scope = editing ? 'classGroups.edit' : 'classGroups.form'
   const own = (
@@ -71,6 +78,7 @@ function Form() {
   const { data, setData, post, patch, transform, processing, errors } = useForm({
     name: classGroup?.name ?? '',
     level: classGroup?.level ?? continuation?.level ?? '',
+    coach_id: continuation?.coachId ?? (coachOptions?.length === 1 ? coachOptions[0].id : ''),
     starts_on: classGroup?.startsOn ?? '',
     cadence: classGroup?.cadence ?? cadenceOptions[0],
     weekdays: classGroup?.weekdays ?? ([] as Weekday[]),
@@ -78,10 +86,16 @@ function Form() {
     duration: classGroup?.duration ?? durationOptions[0],
     player_ids: classGroup?.players.map((player) => player.id) ?? continuation?.playerIds ?? ([] as string[]),
   })
-  transform(({ level, starts_on, ...schedule }) => ({
+  transform(({ level, starts_on, coach_id, ...schedule }) => ({
     class_group: editing
       ? schedule
-      : { level, starts_on, ...schedule, ...(continuation && { previous_class_group_id: continuation.from.id }) },
+      : {
+          level,
+          starts_on,
+          ...schedule,
+          ...(choosingCoach && { coach_id, club_id: club.id }),
+          ...(continuation && { previous_class_group_id: continuation.from.id }),
+        },
   }))
 
   function handleSubmit(event: FormEvent) {
@@ -116,6 +130,8 @@ function Form() {
       <div className="flex max-w-[640px] flex-col gap-6 lg:mx-auto">
         {classGroup ? (
           <BackLink label={t('classGroups.edit.backToGroup')} href={classGroupPath(classGroup.id)} />
+        ) : choosingCoach ? (
+          <BackLink label={t('classGroups.form.backToClub')} href={clubPath(club.id)} />
         ) : (
           <BackLink label={t('classGroups.form.backToGroups')} href={classGroupsPath} />
         )}
@@ -174,6 +190,45 @@ function Form() {
               copy={{ too_long: t('classGroups.show.nameTooLong', { max: nameMaxLength }) }}
             />
           </label>
+
+          {choosingCoach &&
+            (coachOptions.length === 0 ? (
+              <div className={LABEL_CLASS}>
+                {t('classGroups.form.coach')}
+                <p className="text-sm font-normal text-muted">
+                  {t('classGroups.form.noCoaches')}{' '}
+                  <Link
+                    href={newClubCoachInvitationPath(club.id)}
+                    className="font-semibold text-teal-deep hover:text-ink"
+                  >
+                    {t('classGroups.form.inviteCoach')}
+                  </Link>
+                </p>
+              </div>
+            ) : (
+              <label className={LABEL_CLASS}>
+                {t('classGroups.form.coach')}
+                <select
+                  value={data.coach_id}
+                  onChange={(event) => setData('coach_id', event.target.value)}
+                  aria-invalid={'coach' in errors ? true : undefined}
+                  className={`${INPUT_CLASS} min-h-11`}
+                >
+                  <option value="" disabled />
+                  {coachOptions.map((coach) => (
+                    <option key={coach.id} value={coach.id}>
+                      {coach.name}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-meta font-normal text-muted">{t('classGroups.form.coachHint')}</span>
+                <FieldError
+                  errors={errors}
+                  field="coach"
+                  copy={{ blank: t('classGroups.form.errors.coach'), required: t('classGroups.form.errors.coach') }}
+                />
+              </label>
+            ))}
 
           {!editing && (
             <>

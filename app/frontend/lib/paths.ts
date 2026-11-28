@@ -32,6 +32,8 @@ export const classGroupsPath = '/dashboard/class_groups'
 export const newClassGroupPath = `${classGroupsPath}/new`
 export const classGroupPath = (classGroupId: string) => `${classGroupsPath}/${classGroupId}`
 // Creating the group that continues a finished group at the next Level.
+// A Club Manager's create form, for a Club they manage.
+export const newClubClassGroupPath = (clubId: string) => `${newClassGroupPath}?club_id=${encodeURIComponent(clubId)}`
 export const newClassGroupFromPath = (classGroupId: string) =>
   `${newClassGroupPath}?from=${encodeURIComponent(classGroupId)}`
 // Editing a group's Players and schedule; the edit is sent to classGroupPath.

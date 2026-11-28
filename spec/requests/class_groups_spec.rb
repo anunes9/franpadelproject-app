@@ -176,12 +176,10 @@ RSpec.describe "Class Groups", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "404s for a Club Manager, who cannot create groups here" do
-      manager = create(:user, :club_manager)
-      create(:club_membership, user: manager, club: club)
-      sign_in manager
+    it "404s for an Admin" do
+      sign_in create(:user, :admin)
 
-      expect { create_group }.not_to change(ClassGroup, :count)
+      get "/dashboard/class_groups/new", params: { club_id: club.id }
       expect(response).to have_http_status(:not_found)
     end
 
@@ -189,6 +187,90 @@ RSpec.describe "Class Groups", type: :request do
       create_group
 
       expect(response).to redirect_to(login_path)
+    end
+  end
+
+  describe "a Club Manager creating a Class Group" do
+    let(:manager) { create(:user, :club_manager).tap { |m| create(:club_membership, user: m, club: club) } }
+
+    def manager_create(params = group_params, club_id: club.id)
+      create_group(params.merge(coach_id: coach.id, club_id: club_id))
+    end
+
+    it "shows the form for a Club they manage, with its roster and its Coaches to choose from" do
+      coach
+      other_coach = create(:user, :coach, club: club, name: "Ana")
+      removed = create(:user, :coach, club: club, name: "Gone")
+      removed.remove!
+      players
+      sign_in manager
+
+      get "/dashboard/class_groups/new", params: { club_id: club.id }
+
+      expect(response).to have_http_status(:ok)
+      expect(page_props["club"]).to eq("id" => club.id, "name" => club.name)
+      expect(page_props["players"].map { |p| p["id"] }).to match_array(players.map(&:id))
+      expect(page_props["coachOptions"]).to eq([{ "id" => other_coach.id, "name" => "Ana" },
+                                                { "id" => coach.id, "name" => "Fran" }])
+    end
+
+    it "creates the group for the chosen Coach, with its whole plan, and shows it" do
+      sign_in manager
+
+      expect { manager_create }.to change(ClassGroup, :count).by(1)
+
+      group = ClassGroup.last
+      expect(group.coach).to eq(coach)
+      expect(group.training_classes.count).to eq(12)
+      expect(response).to redirect_to("/dashboard/class_groups/#{group.id}")
+    end
+
+    it "refuses a group without a Coach and returns to the Club's form" do
+      sign_in manager
+
+      expect { create_group(group_params.merge(club_id: club.id)) }.not_to change(ClassGroup, :count)
+
+      expect(response).to redirect_to("/dashboard/class_groups/new?club_id=#{club.id}")
+      follow_redirect!
+      expect(page_props["errors"]["coach"].map { |e| e["code"] }).to eq(["blank"]).or eq(["required"])
+    end
+
+    it "refuses a Coach of another Club" do
+      outsider = create(:user, :coach, club: create(:club))
+      sign_in manager
+
+      expect do
+        create_group(group_params.merge(coach_id: outsider.id, club_id: club.id))
+      end.not_to change(ClassGroup, :count)
+    end
+
+    it "refuses a group that would double-book the chosen Coach" do
+      sign_in coach
+      create_group
+      sign_in manager
+
+      expect { manager_create(group_params.merge(player_ids: [create(:player, club: club).id])) }
+        .not_to change(ClassGroup, :count)
+      follow_redirect!
+      expect(page_props["clashDates"]).not_to be_empty
+    end
+
+    it "404s for a Club they do not manage" do
+      sign_in manager
+
+      get "/dashboard/class_groups/new", params: { club_id: create(:club).id }
+      expect(response).to have_http_status(:not_found)
+
+      sign_in manager
+      expect { manager_create(club_id: create(:club).id) }.not_to change(ClassGroup, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "404s without a Club" do
+      sign_in manager
+
+      get "/dashboard/class_groups/new"
+      expect(response).to have_http_status(:not_found)
     end
   end
 

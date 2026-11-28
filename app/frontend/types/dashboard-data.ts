@@ -229,6 +229,8 @@ export interface ClassGroupContinuation {
   from: ClassGroupLink
   level: Level
   playerIds: string[]
+  // For a Club Manager: the continued group's Coach, while still in the Club.
+  coachId?: string | null
 }
 
 // One Class of a Training Plan. An Assessment Class is the last of its Module.
